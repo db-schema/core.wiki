@@ -1,5 +1,3 @@
-## Setting up a new project
-
 1. add `gem 'db_schema'` to your `Gemfile` and run `bundle install`
 2. create a file that will be loaded during the bootup of your app (like a Rails initializer)
 3. configure the database connection settings in that file:
