@@ -14,3 +14,6 @@ the more you describe your schema the less changes you will see.
 
 You can tell you've finished describing your schema when you see no changes. Or a single
 `#<DbSchema::Changes::DropTable :schema_migrations>` if you decided to get rid of ActiveRecord migrations altogether.
+
+Now you can remove the `dry_run: true` option and commit your changes; from now on you can change your schema definition
+and watch the database changes accordingly.
