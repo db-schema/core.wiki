@@ -5,8 +5,10 @@ as a `DbSchema::Definitions::Schema` object at `DbSchema.current_schema`.
 schema = DbSchema.current_schema
 ```
 
-It is a nested structure describing all tables, fields, indexes, enum types etc;
-you can inspect them in various ways.
+*This method does not query the database in any way, it just returns a pre-cached object.*
+
+`DbSchema::Definitions::Schema` instance is a nested structure describing all tables, fields,
+indexes, enum types etc; you can inspect them in various ways.
 
 ### Tables
 
