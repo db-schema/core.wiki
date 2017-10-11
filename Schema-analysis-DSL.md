@@ -20,6 +20,12 @@ schema.table(:users)
 schema[:users]
 ```
 
+If you just need to check if a given table is present you can use `#has_table?`:
+
+``` ruby
+schema.has_table?(:users)
+```
+
 ### Fields
 
 Table's `#field` method returns a field definition:
@@ -43,6 +49,12 @@ field.default      # the field's default value
 field.attributes   # the field's type-specific attributes
 ```
 
+`#has_field?` can be used to check if a table has a given field:
+
+``` ruby
+schema.table(:users).has_field?(:email)
+```
+
 ### Indexes
 
 Index definition may be obtained with a `Table#index` method and queried for their attributes:
@@ -55,3 +67,20 @@ index.unique?   # is the index unique
 index.type      # the type of this index as a symbol (:btree, :gist etc)
 index.condition # condition of the index (if it is a partial index)
 ```
+
+There are several methods that check an index existance:
+
+``` ruby
+# check index by it's name
+schema.table(:users).has_index?(:users_email_index)
+
+# check if table has any index on given columns (exactly in that order)
+schema.table(:users).has_index_on?(:email)
+schema.table(:users).has_index_on?(:first_name, :last_name)
+
+# check if table has a unique index on given columns
+schema.table(:users).has_unique_index_on?(:first_name, :last_name)
+```
+
+`#has_index_on?` and `#has_unique_index_on?` only search for indexes on table
+columns; they ignore expression indexes like `lower(email)`.
