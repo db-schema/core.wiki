@@ -84,3 +84,16 @@ schema.table(:users).has_unique_index_on?(:first_name, :last_name)
 
 `#has_index_on?` and `#has_unique_index_on?` only search for indexes on table
 columns; they ignore expression indexes like `lower(email)`.
+
+#### Index columns
+
+Indexed columns and expressions can also be queried for their attributes:
+
+``` ruby
+index = schema.table(:users).index(:users_email_index)
+
+index.columns.first.name        # name of the field (e.g. :name) or full expression string (like "lower(email)")
+index.columns.first.expression? # is it an expression
+index.columns.first.asc?        # is the column order ascending in the index
+index.columns.first.desc?       # is the column order descending in the index
+```
