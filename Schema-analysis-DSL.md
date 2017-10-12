@@ -97,3 +97,44 @@ index.columns.first.expression? # is it an expression
 index.columns.first.asc?        # is the column order ascending in the index
 index.columns.first.desc?       # is the column order descending in the index
 ```
+
+### Check constraints
+
+Check constraints can be searched for with `#check`:
+
+``` ruby
+check = schema.table(:users).check(:valid_age)
+
+check.name      # the name of the constraint
+check.condition # the SQL condition string
+```
+
+As before, `#has_check?` can be used to check if a check constraint with the
+given name exists in that table.
+
+### Foreign keys
+
+Foreign key can be picked by it's name with `#foreign_key`:
+
+``` ruby
+fkey = schema.table(:posts).foreign_key(:posts_user_id_fkey)
+
+fkey.name                    # key's name
+fkey.fields                  # array of fields in the key
+fkey.table                   # name of the table referenced by the key
+fkey.references_primary_key? # is the foreign key referencing a primary key
+fkey.keys                    # array of the referenced columns (unless a primary key is referenced, in which case an empty array is returned)
+fkey.on_update               # action to make when referenced columns are updated
+fkey.on_delete               # action to make when referenced records are deleted
+fkey.deferrable?             # is the foreign key constraint deferrable
+```
+
+If you need to check if a table has a specific foreign key you have 2 options:
+
+``` ruby
+# check foreign key by name
+schema.table(:posts).has_foreign_key?(:posts_user_id_fkey)
+
+# check if a table is referencing another table with a foreign key
+schema.table(:posts).has_foreign_key_to?(:users)
+```
