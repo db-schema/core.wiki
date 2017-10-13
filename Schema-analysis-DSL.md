@@ -138,3 +138,47 @@ schema.table(:posts).has_foreign_key?(:posts_user_id_fkey)
 # check if a table is referencing another table with a foreign key
 schema.table(:posts).has_foreign_key_to?(:users)
 ```
+
+### Enum types
+
+You can get the enum type information with `Schema#enum`:
+
+``` ruby
+user_role = schema.enum(:user_role)
+
+user_role.name   # type's name
+user_role.values # type's values (as an array of symbols)
+```
+
+This can be handy if you want to define model methods dynamically:
+
+``` ruby
+class User < SomeORM::BaseClass
+  class << self
+    def roles
+      DbSchema.current_schema.enum(:user_role).values
+    end
+  end
+
+  roles.each do |role|
+    define_method("#{role}?") do # def admin?
+      self.role == role          #   self.role == :admin
+    end                          # end
+  end
+end
+```
+
+You can check if an enum type exists with `#has_enum?`:
+
+``` ruby
+schema.has_enum?(:user_role)
+```
+
+### Extensions
+
+Extensions don't have any attributes so you can only check if an extension
+is enabled:
+
+``` ruby
+schema.has_extension?(:hstore)
+```
