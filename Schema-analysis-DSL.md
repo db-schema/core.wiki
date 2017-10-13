@@ -182,3 +182,20 @@ is enabled:
 ``` ruby
 schema.has_extension?(:hstore)
 ```
+
+### Null objects
+
+If methods like `#table` or `#field` can't find an object with a given
+name in your schema they return a null object that has a fully compatible
+interface with a usual object (e.g. `NullTable` has the same methods as
+a usual `Table`) but it's methods return `nil`s, empty structures
+and other null objects so you can safely chain your method calls without
+continuous nil-checking. This concerns `#table`, `#field`, `#index`, `#check`,
+`#foreign_key`, and `#enum` methods.
+
+``` ruby
+schema.table(:users).field(:bar)                 # => nil
+schema.table(:foo).field(:bar)                   # => nil
+schema.table(:foo).index(:foo_bar_index).columns # => []
+schema.enum(:baz).values                         # => []
+```
