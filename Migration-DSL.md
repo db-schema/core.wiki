@@ -196,3 +196,45 @@ migrator.alter_table :posts do |t|
   t.drop_foreign_key :posts_person_id_fkey
 end
 ```
+
+### Create enum
+
+`#create_enum` creates an enum datatype; it expects a type's name
+and an array of possible values:
+
+``` ruby
+migrator.create_enum :user_role, [:guest, :user, :admin]
+```
+
+### Drop enum
+
+`#drop_enum` takes just the type's name:
+
+``` ruby
+migrator.drop_enum :user_role
+```
+
+### Create extension
+
+`#create_extension` enables a given extension: it takes the name
+of the extension:
+
+``` ruby
+migrator.create_extension :hstore
+```
+
+### Drop extension
+
+`#drop_extension` disables the extension with a given name:
+
+``` ruby
+migrator.drop_extension :hstore
+```
+
+### Execute
+
+The `#execute` method allows you to run any SQL statement:
+
+``` ruby
+migrator.execute "UPDATE messages SET read = 't'"
+```
