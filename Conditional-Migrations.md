@@ -3,14 +3,19 @@ database structure or migrate some data.
 
 While basic DbSchema usage comes down to describing the database schema your application
 relies upon and letting DbSchema do the work, there are cases when it cannot correctly
-infer the required operations. You can't rename a table just by changing it's name in the
-schema definition because that would result in that table being deleted and a similar
-table with the new name created from scratch (deleting all your data). Also the schema
-definition describes only the structure of your DB, so it cannot migrate your data.
+infer the required operations:
 
-This is where conditional migrations come in. They look like a common ActiveRecord
-migration describing the actions required to migrate the structure and data, but they
-also define the conditions under which the migration will get run.
+* rename table or column
+* change column type with a `USING` clause
+* migrate data in any way
+
+*You can't rename a table just by changing it's name in the schema definition because
+that would result in that table being deleted and a similar table with the new name
+created from scratch (**effectively deleting all your data**).*
+
+This is where conditional migrations come in. They look like a common ActiveRecord or
+Sequel migration describing the actions required to migrate the structure and data,
+but they also define the conditions under which the migration will get run.
 
 ``` ruby
 db.migrate do |migration|
@@ -33,10 +38,12 @@ end
 
 The `apply_if` block defines a positive condition while the `skip_if` block defines a negative one;
 so the migration will **only** run if all `apply_if` conditions return `true` **and** all `skip_if` conditions
-return `false`.
+return `false`. These blocks yield a schema object which can be queried for data; it is discussed
+in [[Schema analysis DSL|Schema-analysis-DSL]].
 
 Then the `run` block defines the body of this migration - it yields a migrator object that provides
-an interface for all supported operations (`create_table`, `add_index`, `drop_enum` etc).
+an interface for all supported operations (`create_table`, `add_index`, `drop_enum` etc). All possible
+migrator operations are described in [[Migration DSL|Migration-DSL]].
 
 ### Example
 
