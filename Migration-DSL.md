@@ -1,0 +1,131 @@
+Migration DSL allows you to describe the operations that modify your database in [conditional migrations](Conditional-Migrations).
+
+### Create table
+
+`#create_table` expects a name of the created table and a block identical to the one
+you would pass to a table description in the declarative schema definition.
+
+You can specify fields, indexes, check constraints and foreign keys here.
+
+``` ruby
+migrator.create_table :posts do |t|
+  t.primary_key :id
+  t.varchar     :title, null: false
+  t.text        :body
+end
+```
+
+### Drop table
+
+`#drop_table` just takes a deleted table's name:
+
+``` ruby
+migrator.drop_table :posts
+```
+
+### Rename table
+
+`#rename_table` takes both old and new names of the table:
+
+``` ruby
+migrator.rename_table :people, to: :users
+```
+
+### Alter table
+
+`#alter_table` takes a table's name and a block describing the *operations*
+(not definitions) that have to be run on that table.
+
+``` ruby
+migrator.alter_table :users do |t|
+  # operations with the :users table
+end
+```
+
+#### Add column
+
+`#add_column` takes a column name, it's type and additional options (similar to the
+options in the column's definition):
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.add_column :email, :varchar, null: false
+end
+```
+
+#### Drop column
+
+`#drop_column` just takes the column's name:
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.drop_column :name
+end
+```
+
+#### Rename column
+
+`#rename_column` takes old and new names of the column:
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.rename_column :name, to: :first_name
+end
+```
+
+#### Alter column type
+
+`#alter_column_type` takes the column's name and it's new type:
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.alter_column_type :name, :text
+end
+```
+
+`#alter_column_type` allows you to specify how to convert the existing
+data to the new type (it translates to the `USING` SQL clause):
+
+``` ruby,
+migrator.alter_table :messages do |t|
+  t.alter_column_type :read, :boolean, using: 'read::boolean'
+end
+```
+
+*This is the only way to change column type with a `USING` clause; you can't
+do that with a declarative schema definition.*
+
+#### Allow null
+
+`#allow_null` removes the `NOT NULL` constraint from the column;
+it takes the column's name:
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.allow_null :name
+end
+```
+
+#### Disallow null
+
+`#disallow_null` adds the `NOT NULL` constraint to the column;
+it also expects just the column's name:
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.disallow_null :created_at
+end
+```
+
+#### Alter column default
+
+`#alter_column_default` changes the column's default value;
+it takes the column's name and a new default (just like in declarative
+definition, you can pass strings, fixnums, floats, `true` & `false`,
+dates, times and symbols - the latter are interpreted as raw SQL):
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.alter_column_default :created_at, :'now()'
+end
+```
