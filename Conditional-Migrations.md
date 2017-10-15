@@ -178,3 +178,31 @@ drop it from the schema definition. Not only this cleans up the definition but a
 helps to avoid situations when the migration accidentally becomes applicable again
 (imagine that someone removed the `name` column; DbSchema will try to run the
 migration but it will crash).
+
+### Running arbitrary code in migrations
+
+The most efficient way to migrate data is to use `#execute` method described [[here|Migration-DSL#execute]]:
+
+``` ruby
+migration.run do |migrator|
+  migrator.execute "UPDATE users SET status = 'confirmed' WHERE confirmed_at IS NOT NULL"
+  migrator.execute "UPDATE users SET status = 'guest' WHERE confirmed_at IS NULL"
+end
+```
+
+But sometimes you want to express your logic using Ruby rather than SQL - it's more
+readable and familiar. DbSchema yields a Sequel database object as a second argument
+to migration body so you can use
+[[Sequel dataset operations|http://sequel.jeremyevans.net/rdoc/files/doc/cheat_sheet_rdoc.html]]:
+
+``` ruby
+migration.run do |migrator, db|
+  db[:users].where(external_id: nil).each do |user|
+    external_id = ExternalService.find_user(user[:email]).user_id
+    db[:users].where(id: user[:id]).update(external_id: external_id)
+  end
+end
+```
+
+**Please don't use your ORM models in migrations. It is considered to be a bad practice and
+is really tricky to implement in an ORM agnostic library so DbSchema doesn't support that.**
