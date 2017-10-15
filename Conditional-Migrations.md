@@ -45,6 +45,10 @@ Then the `run` block defines the body of this migration - it yields a migrator o
 an interface for all supported operations (`create_table`, `add_index`, `drop_enum` etc). All possible
 migrator operations are described in [[Migration DSL|Migration-DSL]].
 
+The migrations are run in the order they are defined, skipping those having unsatisfied conditions;
+then the (possibly) migrated database schema is compared to the definition and all remaining changes
+are applied.
+
 ### Example
 
 Suppose that you have the following `users` table:
