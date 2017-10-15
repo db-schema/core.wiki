@@ -129,3 +129,70 @@ migrator.alter_table :people do |t|
   t.alter_column_default :created_at, :'now()'
 end
 ```
+
+#### Add index
+
+`#add_index` expects the same arguments and options as the `#index` method
+in the schema definition: you can pass one or several column names (as symbols)
+and/or expressions (as strings) and optionally specify index name, uniqueness,
+type, condition (for partial indexes) and columns ordering:
+
+``` ruby
+migrator.alter_table :users do |t|
+  t.add_index :email, unique: true
+end
+```
+
+#### Drop index
+
+`#drop_index` expects just the name of the index:
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.drop_index :people_phone_index
+end
+```
+
+#### Add check
+
+`#add_check` adds a check constraint; it takes the name of the constraint
+and a condition as an SQL string:
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.add_check :name_length, 'character_length(name::text) > 4'
+end
+```
+
+#### Drop check
+
+`#drop_check` drops a check constraint; it expects just the constraint's name:
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.drop_check :phone_format
+end
+```
+
+#### Add foreign key
+
+`#add_foreign_key` creates a foreign key; it expects the same arguments as
+the `#foreign_key` method in the schema definition - referencing fields,
+referenced table, optionally referenced fields, `on_update`/`on_delete` actions
+and the `deferrable` option:
+
+``` ruby
+migrator.alter_table :posts do |t|
+  t.add_foreign_key :person_id, references: :people
+end
+```
+
+#### Drop foreign key
+
+`#drop_foreign_key` just takes the name of the foreign key:
+
+``` ruby
+migrator.alter_table :posts do |t|
+  t.drop_foreign_key :posts_person_id_fkey
+end
+```
