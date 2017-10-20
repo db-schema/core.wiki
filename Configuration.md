@@ -34,12 +34,16 @@ DbSchema also has several options not related to database connection parameters:
 * `dry_run` - show the operations that will be applied to the database, then roll everything back (`false` by default)
 * `post_check` - make sure the schema was applied correctly (`true` by default)
 
+Dry run may be useful while you are building your schema definition for an existing app; adjust your `schema.rb` and apply it in dry run mode until it fits your database and next dry run doesn't report any changes.
+
 ``` ruby
 DbSchema.configure(
   url:     ENV['DATABASE_URL'],
   dry_run: true
 )
 ```
+
+Don't forget to turn `dry_run` off afterwards!
 
 If your application uses [Sequel](https://github.com/jeremyevans/sequel) you can inject your
 database connection into DbSchema to keep it from establishing it's own connection:
