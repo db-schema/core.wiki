@@ -194,8 +194,8 @@ continuous nil-checking. This concerns `#table`, `#field`, `#index`, `#check`,
 `#foreign_key`, and `#enum` methods.
 
 ``` ruby
-schema.table(:users).field(:bar)                 # => nil
-schema.table(:foo).field(:bar)                   # => nil
+schema.table(:users).field(:bar).name            # => nil
+schema.table(:foo).field(:bar).name              # => nil
 schema.table(:foo).index(:foo_bar_index).columns # => []
 schema.enum(:baz).values                         # => []
 ```
