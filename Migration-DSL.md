@@ -3,7 +3,8 @@ Migration DSL allows you to describe the operations that modify your database in
 ### Create table
 
 `#create_table` expects a name of the created table and a block identical to the one
-you would pass to a table description in the declarative schema definition.
+you would pass to a [table description](https://github.com/7even/db_schema/wiki/Schema-definition-DSL#tables)
+in the declarative schema definition.
 
 You can specify fields, indexes, check constraints and foreign keys here.
 
@@ -45,7 +46,7 @@ end
 #### Add column
 
 `#add_column` takes a column name, it's type and additional options (similar to the
-options in the column's definition):
+options in the [column's definition](https://github.com/7even/db_schema/wiki/Schema-definition-DSL#fields)):
 
 ``` ruby
 migrator.alter_table :people do |t|
@@ -120,8 +121,9 @@ end
 #### Alter column default
 
 `#alter_column_default` changes the column's default value;
-it takes the column's name and a new default (just like in declarative
-definition, you can pass strings, fixnums, floats, `true` & `false`,
+it takes the column's name and a new default (just like in [declarative
+definition](https://github.com/7even/db_schema/wiki/Schema-definition-DSL#fields),
+you can pass strings, fixnums, floats, `true` & `false`,
 dates, times and symbols - the latter are interpreted as raw SQL):
 
 ``` ruby
@@ -132,8 +134,9 @@ end
 
 #### Add index
 
-`#add_index` expects the same arguments and options as the `#index` method
-in the schema definition: you can pass one or several column names (as symbols)
+`#add_index` expects the same arguments and options as the [`#index` method
+in the schema definition](https://github.com/7even/db_schema/wiki/Schema-definition-DSL#indexes):
+you can pass one or several column names (as symbols)
 and/or expressions (as strings) and optionally specify index name, uniqueness,
 type, condition (for partial indexes) and columns ordering:
 
@@ -177,9 +180,9 @@ end
 #### Add foreign key
 
 `#add_foreign_key` creates a foreign key; it expects the same arguments as
-the `#foreign_key` method in the schema definition - referencing fields,
-referenced table, optionally referenced fields, `on_update`/`on_delete` actions
-and the `deferrable` option:
+the [`#foreign_key` method in the schema definition](https://github.com/7even/db_schema/wiki/Schema-definition-DSL#foreign-keys) -
+referencing fields, referenced table, optionally referenced fields,
+`on_update`/`on_delete` actions and the `deferrable` option:
 
 ``` ruby
 migrator.alter_table :posts do |t|
