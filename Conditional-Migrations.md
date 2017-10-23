@@ -5,7 +5,7 @@ While basic DbSchema usage comes down to describing the database schema your app
 relies upon and letting DbSchema do the work, there are cases when it cannot correctly
 infer the required operations:
 
-* rename table or column
+* rename table, column or enum type
 * change column type with a `USING` clause
 * migrate data in any way
 
@@ -25,13 +25,19 @@ db.migrate do |migration|
   end
 
   migration.skip_if do |schema|
-    # don't run the migration if the `users` table already exists
-    schema.has_table?(:users)
+    # don't run the migration if the `users.role` field already has :user_role type
+    schema.table(:users).field(:role).type == :user_role
   end
 
   migration.run do |migrator|
     # rename the `people` table to `users`
     migrator.rename_table :people, to: :users
+
+    # switch the `users.role` field from varchar to a dedicated enum type
+    migrator.create_enum :user_role, [:user, :admin]
+    migrator.alter_table :users do |t|
+      t.alter_column_type :role, :user_role, using: 'role::user_role'
+    end
   end
 end
 ```
@@ -47,7 +53,9 @@ migrator operations are described in [[Migration DSL|Migration-DSL]].
 
 The migrations are run in the order they are defined, skipping those having unsatisfied conditions;
 then the (possibly) migrated database schema is compared to the definition and all remaining changes
-are applied.
+are applied. *Keep in mind that you still need to change your schema definition accordingly, otherwise
+DbSchema will try to apply your old schema. Schema definition is the only source of truth about the database while migrations are just a way
+to customize the transition to a new structure.*
 
 ### Example
 
