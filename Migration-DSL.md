@@ -217,6 +217,14 @@ migrator.create_enum :user_role, [:guest, :user, :admin]
 migrator.drop_enum :user_role
 ```
 
+### Rename enum
+
+`#rename_enum` takes old and new names of the type:
+
+``` ruby
+migrator.rename_enum :user_role, to: :role
+```
+
 ### Create extension
 
 `#create_extension` enables a given extension: it takes the name
