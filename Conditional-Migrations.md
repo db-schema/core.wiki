@@ -18,7 +18,7 @@ Sequel migration describing the actions required to migrate the structure and da
 but they also define the conditions under which the migration will get run.
 
 ``` ruby
-db.migrate do |migration|
+db.migrate 'rename people to users' do |migration|
   migration.apply_if do |schema|
     # only run the migration if the `people` table still exists
     schema.has_table?(:people)
