@@ -159,7 +159,7 @@ DbSchema.describe do |db|
     end
 
     migration.run do |migrator|
-      migrator.alter_table :users { |t| t.add_column :name }
+      migrator.alter_table :users { |t| t.add_column :name, :varchar }
       migrator.execute "UPDATE users SET name = first_name || ' ' || last_name"
     end
   end
