@@ -136,9 +136,9 @@ The `of` attribute of the array type is the only required attribute (you need to
 
 You can also use your custom types in the same way: `t.user_status :status` creates a field called `status` with `user_status` type. Custom types are explained in a later section of this document.
 
-Primary key is a special case; currently when you create a primary key with DbSchema you get a NOT NULL autoincrementing (by a sequence) integer field with a primary key constraint. There is no way to change the primary key field type or make a complex primary key at the moment; this is planned for future versions of DbSchema.
-
-Primary keys are created with the `#primary_key` method:
+Primary key is a special case; most of the time it needs to be a `NOT NULL` auto-incremented integer field
+(this corresponds to the [`SERIAL` pseudo-datatype](https://www.postgresql.org/docs/11/datatype-numeric.html#DATATYPE-SERIAL) in PostgreSQL). In DbSchema this can be achieved with a `#primary_key` method
+in the table definition:
 
 ``` ruby
 db.table :posts do |t|
@@ -146,6 +146,19 @@ db.table :posts do |t|
   t.varchar :title
 end
 ```
+
+Sometimes you need a primary key with a different datatype (or even datatype-specific attributes);
+in that case you can just pass a `primary_key: true` option to your usual column definion:
+
+``` ruby
+db.table :files do |t|
+  t.uuid :id, primary_key: true
+  t.varchar :filename, null: false
+end
+```
+
+Keep in mind that any given table can have at most one primary key. Composite primary keys are not
+supported yet.
 
 #### Indexes
 
