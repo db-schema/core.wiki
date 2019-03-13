@@ -1,6 +1,6 @@
 Schema definition DSL allows you to describe the database structure your application expects.
 
-Currently DbSchema supports tables, fields, indexes, foreign keys, check constraints, enum types, and extensions.
+Currently DbSchema supports tables, fields, primary keys, indexes, foreign keys, check constraints, enum types, and extensions.
 
 Database schema is defined with a block passed to `DbSchema.describe` method.
 This block receives a `db` object on which you can call `#table` to define a table,
@@ -12,7 +12,7 @@ DbSchema.describe do |db|
   db.extension :hstore
 
   db.table :users do |t|
-    t.primary_key :id
+    t.serial      :id,       primary_key: true
     t.varchar     :email,    null: false, unique: true
     t.varchar     :password, null: false
     t.varchar     :name,     null: false
@@ -24,7 +24,7 @@ DbSchema.describe do |db|
   db.enum :user_status, [:registered, :confirmed_email, :subscriber]
 
   db.table :posts do |t|
-    t.primary_key :id
+    t.serial      :id,      primary_key: true
     t.integer     :user_id, null: false, index: true, references: :users
     t.varchar     :title,   null: false, length: 50
     t.text        :content
@@ -82,6 +82,9 @@ Other attributes are type specific, like `:length` for varchars; the following t
 | `real`        |                  |
 | `float`       |                  |
 | `money`       |                  |
+| `smallserial` |                  |
+| `serial`      |                  |
+| `bigserial`   |                  |
 | `char`        | length(1)        |
 | `varchar`     | length           |
 | `text`        |                  |
@@ -136,29 +139,29 @@ The `of` attribute of the array type is the only required attribute (you need to
 
 You can also use your custom types in the same way: `t.user_status :status` creates a field called `status` with `user_status` type. Custom types are explained in a later section of this document.
 
-Primary key is a special case; most of the time it needs to be a `NOT NULL` auto-incremented integer field
-(this corresponds to the [`SERIAL` pseudo-datatype](https://www.postgresql.org/docs/11/datatype-numeric.html#DATATYPE-SERIAL) in PostgreSQL). In DbSchema this can be achieved with a `#primary_key` method
-in the table definition:
+#### Primary keys
+
+Primary keys are defined with a `#primary_key` method called with a list of columns included in it:
 
 ``` ruby
 db.table :posts do |t|
+  t.serial :id
   t.primary_key :id
-  t.varchar :title
 end
 ```
 
-Sometimes you need a primary key with a different datatype (or even datatype-specific attributes);
-in that case you can just pass a `primary_key: true` option to your usual column definion:
+Since creating a one-column primary key is a very common scenario DbSchema provides a shortcut:
 
 ``` ruby
-db.table :files do |t|
-  t.uuid :id, primary_key: true
-  t.varchar :filename, null: false
+db.table :posts do |t|
+  t.serial :id, primary_key: true
 end
 ```
 
-Keep in mind that any given table can have at most one primary key. Composite primary keys are not
-supported yet.
+This differs from the pre-`0.5` syntax where you could define both a column and a primary key with
+`t.primary_key :id`; this doesn't work anymore.
+
+Keep in mind that a table can have no more than a single primary key.
 
 #### Indexes
 
@@ -265,7 +268,7 @@ The `#foreign_key` method defines a foreign key. In it's minimal form it takes a
 
 ``` ruby
 db.table :users do |t|
-  t.primary_key :id
+  t.serial  :id, primary_key: true
   t.varchar :name
 end
 
@@ -330,7 +333,7 @@ To define a check constraint you can use the `#check` method passing it the cons
 
 ``` ruby
 db.table :users do |t|
-  t.primary_key :id
+  t.serial  :id, primary_key: true
   t.varchar :name
   t.integer :age, null: false
 
@@ -342,8 +345,8 @@ As with indexes and foreign keys, DbSchema has a short syntax for simple check c
 
 ``` ruby
 db.table :products do |t|
-  t.primary_key :id
-  t.text :name,     null: false
+  t.serial  :id,    primary_key: true
+  t.text    :name,  null: false
   t.numeric :price, check: 'price > 0'
 end
 ```
