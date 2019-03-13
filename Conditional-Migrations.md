@@ -64,11 +64,11 @@ Suppose that you have the following `users` table:
 ``` ruby
 DbSchema.describe do |db|
   db.table :users do |t|
-    t.primary_key :id
-    t.varchar     :first_name, null: false
-    t.varchar     :last_name,  null: false
-    t.varchar     :email,      null: false, unique: true
-    t.varchar     :password,   null: false
+    t.serial  :id,         primary_key: true
+    t.varchar :first_name, null: false
+    t.varchar :last_name,  null: false
+    t.varchar :email,      null: false, unique: true
+    t.varchar :password,   null: false
   end
 end
 ```
@@ -117,10 +117,10 @@ DbSchema.describe do |db|
   end
 
   db.table :users do |t|
-    t.primary_key :id
-    t.varchar     :name,       null: false
-    t.varchar     :email,      null: false, unique: true
-    t.varchar     :password,   null: false
+    t.serial  :id,         primary_key: true
+    t.varchar :name,       null: false
+    t.varchar :email,      null: false, unique: true
+    t.varchar :password,   null: false
   end
 end
 ```
@@ -165,10 +165,10 @@ DbSchema.describe do |db|
   end
 
   db.table :users do |t|
-    t.primary_key :id
-    t.varchar     :name,       null: false
-    t.varchar     :email,      null: false, unique: true
-    t.varchar     :password,   null: false
+    t.serial  :id,         primary_key: true
+    t.varchar :name,       null: false
+    t.varchar :email,      null: false, unique: true
+    t.varchar :password,   null: false
   end
 end
 ```
