@@ -10,9 +10,9 @@ You can specify fields, indexes, check constraints and foreign keys here.
 
 ``` ruby
 migrator.create_table :posts do |t|
-  t.primary_key :id
-  t.varchar     :title, null: false
-  t.text        :body
+  t.serial  :id,    primary_key: true
+  t.varchar :title, null: false
+  t.text    :body
 end
 ```
 
@@ -84,6 +84,9 @@ migrator.alter_table :people do |t|
 end
 ```
 
+Changing a column's type from/to one of the [PostgreSQL serial types](https://www.postgresql.org/docs/current/datatype-numeric.html#DATATYPE-SERIAL)
+is not supported.
+
 `#alter_column_type` allows you to specify how to convert the existing
 data to the new type (it translates to the `USING` SQL clause):
 
@@ -129,6 +132,28 @@ dates, times and symbols - the latter are interpreted as raw SQL):
 ``` ruby
 migrator.alter_table :people do |t|
   t.alter_column_default :created_at, :'now()'
+end
+```
+
+#### Add primary key
+
+`#add_primary_key` creates a primary key on the specified columns. *It does not
+create the actual columns, they must already exist in that table*.
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.add_primary_key :id
+end
+```
+
+#### Drop primary key
+
+`#drop_primary_key` is called without any arguments; it drops the primary key
+from that table.
+
+``` ruby
+migrator.alter_table :people do |t|
+  t.drop_primary_key
 end
 ```
 
