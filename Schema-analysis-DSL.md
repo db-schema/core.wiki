@@ -42,7 +42,6 @@ Fields have a set of attributes you can query:
 field = schema.table(:users).field(:email)
 
 field.name         # this field's name
-field.primary_key? # is the field a PRIMARY KEY
 field.null?        # is the field nullable (NOT NULL fields return false)
 field.type         # the field's type as a symbol
 field.default      # the field's default value
@@ -63,9 +62,17 @@ Index definition may be obtained with a `Table#index` method and queried for the
 index = schema.table(:users).index(:users_email_index)
 
 index.name      # name of the index (in case you wonder)
+index.primary?  # is the index a primary key
 index.unique?   # is the index unique
 index.type      # the type of this index as a symbol (:btree, :gist etc)
 index.condition # condition of the index (if it is a partial index)
+```
+
+A special case is the primary key index; you can get it with `Table#primary_key`:
+
+``` ruby
+pkey = schema.table(:users).primary_key
+pkey.primary? # => true
 ```
 
 There are several methods that check an index existance:
@@ -80,6 +87,9 @@ schema.table(:users).has_index_on?(:first_name, :last_name)
 
 # check if table has a unique index on given columns
 schema.table(:users).has_unique_index_on?(:first_name, :last_name)
+
+# check if table has a primary key
+schema.table(:users).has_primary_key?
 ```
 
 `#has_index_on?` and `#has_unique_index_on?` only search for indexes on table
