@@ -29,14 +29,14 @@
   end
   ```
 
-5. create the schema definition file and describe your desired database schema with [DbSchema DSL](https://github.com/7even/db_schema#dsl):
+5. create the schema definition file and describe your desired database schema with [DbSchema DSL](https://github.com/db-schema/core/wiki/Schema-definition-DSL):
 
   ``` ruby
   DbSchema.describe do |db|
     db.table :users do |t|
-      t.primary_key :id
+      t.serial  :id,    primary_key: true
       t.varchar :email, null: false
-      t.varchar :name, null: false
+      t.varchar :name,  null: false
 
       t.index :email, unique: true
     end
